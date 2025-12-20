@@ -4,29 +4,27 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Tymon\JWTAuth\Facades\JWTAuth;
-use Tymon\JWTAuth\Exceptions\JWTException;
+use Symfony\Component\HttpFoundation\Response;
 
 class JwtMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($token = $request->cookie('jwt_token')) {
-            try {
-                JWTAuth::setToken($token);
-                
-                if (!$user = JWTAuth::parseToken()->authenticate()) {
-                    return redirect()->route('login')->with('error', 'Token tidak valid atau User tidak ditemukan.');
-                }
+        $token = $request->cookie('jwt_token');
 
-                auth()->login($user);
+        if (!$token) {
+            return redirect('/login')->with('error', 'Token tidak ditemukan/Sesi habis. Login ulang.');
+        }
 
-            } catch (JWTException $e) {
-                return redirect()->route('login')->with('error', 'Sesi login telah berakhir. Silakan login ulang.');
+        try {
+            JWTAuth::setToken($token);
+
+            if (!JWTAuth::authenticate()) {
+                return redirect('/login')->with('error', 'User tidak ditemukan.');
             }
-        } else {
-            return redirect()->route('login')->with('error', 'Akses Ditolak. Anda wajib login menggunakan akun JWT.');
+        } catch (\Exception $e) {
+            return redirect('/login')->with('error', 'Sesi login telah berakhir.');
         }
 
         return $next($request);

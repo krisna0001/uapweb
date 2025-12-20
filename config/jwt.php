@@ -25,7 +25,8 @@ return [
     |
     */
 
-    'secret' => env('JWT_SECRET'),
+    // ✅ INI YANG BENAR: Langsung string, TANPA env()
+    'secret' => 'rxeIzaKupetWJ7ZIJNTD6vXR2DjuiPN9qy82J8AXu2dKBNnMKsWwJFTbOsUVP6eU',
 
     /*
     |--------------------------------------------------------------------------
