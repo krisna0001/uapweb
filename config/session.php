@@ -14,11 +14,13 @@ return [
     | persist session data. Database storage is a great default choice.
     |
     | Supported: "file", "cookie", "database", "memcached",
-    |            "redis", "dynamodb", "array"
+    |                    "redis", "dynamodb", "array"
     |
     */
 
-    'driver' => env('SESSION_DRIVER', 'database'),
+    // PERUBAHAN: Kita paksa pakai 'file' langsung.
+    // Ini akan mengatasi error "Table uap_web.sessions doesn't exist" secara permanen.
+    'driver' => 'file',
 
     /*
     |--------------------------------------------------------------------------

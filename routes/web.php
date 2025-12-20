@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PinjamanController;
+use App\Http\Middleware\JwtMiddleware;
 
 Route::get('/', function () {
     return view('welcome');
@@ -15,7 +16,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware([JwtMiddleware::class])->group(function () { 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [PinjamanController::class, 'dashboard'])->name('dashboard');
     Route::post('/pinjamans', [PinjamanController::class, 'store'])->name('pinjamans.store');

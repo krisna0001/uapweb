@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Cookie;
 
 class AuthController extends Controller
 {
@@ -52,19 +53,28 @@ class AuthController extends Controller
     {
         $credentials = $request->only('email', 'password');
 
-        if (auth()->attempt($credentials)) {
-            $request->session()->regenerate();
-            return redirect('/dashboard')->with('success', '🎉 Selamat datang! Anda berhasil login! Sekarang NGUTANG LAH!');
+        if (!$token = auth('api')->attempt($credentials)) {
+            return back()->with('error', '❌ Email atau password salah! Coba lagi!')->withInput($request->only('email'));
         }
 
-        return back()->with('error', '❌ Email atau password salah! Coba lagi!')->withInput($request->only('email'));
+        $cookie = cookie('jwt_token', $token, 60);
+
+        return redirect('/dashboard')
+            ->withCookie($cookie)
+            ->with('success', '🎉 Login Berhasil! (Menggunakan JWT)');
     }
 
     public function logout(Request $request)
     {
-        auth()->logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-        return redirect('/')->with('success', '👋 Berhasil logout! Terima kasih sudah menggunakan bankRut!');
+        try {
+            auth('api')->logout();
+        } catch (\Exception $e) {
+        }
+
+        $cookie = Cookie::forget('jwt_token');
+
+        return redirect('/')
+            ->withCookie($cookie)
+            ->with('success', '👋 Berhasil logout! Terima kasih sudah menggunakan bankRut!');
     }
 }

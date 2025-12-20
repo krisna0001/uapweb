@@ -17,15 +17,16 @@ class JwtMiddleware
                 JWTAuth::setToken($token);
                 
                 if (!$user = JWTAuth::parseToken()->authenticate()) {
-                    return redirect()->route('login')->with('error', 'Token tidak valid/User tidak ditemukan.');
+                    return redirect()->route('login')->with('error', 'Token tidak valid atau User tidak ditemukan.');
                 }
 
+                auth()->login($user);
 
             } catch (JWTException $e) {
-                return redirect()->route('login')->with('error', 'Sesi kadaluarsa, silakan login kembali.');
+                return redirect()->route('login')->with('error', 'Sesi login telah berakhir. Silakan login ulang.');
             }
         } else {
-            return redirect()->route('login')->with('error', 'Akses ditolak. Wajib Login.');
+            return redirect()->route('login')->with('error', 'Akses Ditolak. Anda wajib login menggunakan akun JWT.');
         }
 
         return $next($request);

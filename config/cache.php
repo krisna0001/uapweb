@@ -15,7 +15,8 @@ return [
     |
     */
 
-    'default' => env('CACHE_STORE', 'database'),
+    // PERUBAHAN: Kita paksa pakai 'file' langsung, abaikan .env
+    'default' => 'file', 
 
     /*
     |--------------------------------------------------------------------------
