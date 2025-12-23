@@ -16,8 +16,9 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
 });
 
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
 Route::middleware([JwtMiddleware::class])->group(function () { 
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [PinjamanController::class, 'dashboard'])->name('dashboard');
     Route::post('/pinjamans', [PinjamanController::class, 'store'])->name('pinjamans.store');
     Route::put('/pinjamans/{id}', [PinjamanController::class, 'update'])->name('pinjamans.update');

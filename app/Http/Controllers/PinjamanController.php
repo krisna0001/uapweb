@@ -5,12 +5,20 @@ namespace App\Http\Controllers;
 use App\Models\Pinjaman;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Auth;
 
 class PinjamanController extends Controller
 {
     public function dashboard()
     {
-        $pinjamans = auth()->user()->pinjamans ?? collect();
+        $userId = auth()->id();
+
+        if (!$userId) {
+            return redirect('/login')->with('error', 'Sesi tidak valid/kadaluarsa. Login ulang.');
+        }
+
+        $pinjamans = Pinjaman::where('user_id', $userId)->latest()->get();
+        
         return view('dashboard.index', compact('pinjamans'));
     }
 
@@ -20,57 +28,50 @@ class PinjamanController extends Controller
             'nama_peminjam' => 'required|string|max:255',
             'jumlah' => 'required|numeric|min:10000',
             'alasan' => 'required|string|min:10',
-        ], [
-            'nama_peminjam.required' => 'Nama peminjam harus diisi!',
-            'jumlah.required' => 'Jumlah pinjaman harus diisi!',
-            'jumlah.min' => 'Jumlah minimal Rp 10.000!',
-            'alasan.required' => 'Alasan pinjaman harus diisi!',
-            'alasan.min' => 'Alasan minimal 10 karakter!',
         ]);
 
         if($validator->fails()){
             return back()->withErrors($validator)->withInput();
         }
 
-        auth()->user()->pinjamans()->create($request->all());
+        Pinjaman::create([
+            'user_id' => auth()->id(),
+            'nama_peminjam' => $request->nama_peminjam,
+            'jumlah' => $request->jumlah,
+            'alasan' => $request->alasan,
+            'status' => 'Belum Lunas'
+        ]);
 
-        return back()->with('success', '✅ Pinjaman berhasil ditambahkan! Selamat ngutang! 💰');
+        return back()->with('success', '✅ Berhasil mencatat hutang baru!');
     }
 
     public function update(Request $request, $id)
     {
         $pinjaman = Pinjaman::find($id);
 
-        if(!$pinjaman || $pinjaman->user_id !== auth()->user()->id){
-            return back()->with('error', '❌ Pinjaman tidak ditemukan!');
+        if(!$pinjaman || $pinjaman->user_id != auth()->id()){
+            return back()->with('error', '❌ Akses ditolak!');
         }
 
-        $validator = Validator::make($request->all(), [
-            'nama_peminjam' => 'string|max:255',
-            'jumlah' => 'numeric|min:10000',
-            'alasan' => 'string|min:10',
-            'status' => 'in:Belum Lunas,Lunas',
+        $pinjaman->update([
+            'nama_peminjam' => $request->nama_peminjam,
+            'jumlah' => $request->jumlah,
+            'alasan' => $request->alasan,
+            'status' => $request->status
         ]);
 
-        if($validator->fails()){
-            return back()->withErrors($validator)->withInput();
-        }
-
-        $pinjaman->update($request->all());
-
-        return back()->with('success', '✅ Pinjaman berhasil diperbarui! Keep ngutang! 💸');
+        return back()->with('success', '✅ Data berhasil diperbarui!');
     }
 
     public function destroy($id)
     {
         $pinjaman = Pinjaman::find($id);
 
-        if(!$pinjaman || $pinjaman->user_id !== auth()->user()->id){
-            return back()->with('error', '❌ Pinjaman tidak ditemukan!');
+        if(!$pinjaman || $pinjaman->user_id != auth()->id()){
+            return back()->with('error', '❌ Gagal menghapus!');
         }
 
         $pinjaman->delete();
-
-        return back()->with('success', '🗑️ Pinjaman berhasil dihapus! (Tapi hutangnya tetap harus dibayar! 😅)');
+        return back()->with('success', '🗑️ Data berhasil dihapus!');
     }
 }

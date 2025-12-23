@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Auth;
+use Tymon\JWTAuth\Facades\JWTAuth;
 
 class AuthController extends Controller
 {
@@ -35,13 +37,13 @@ class AuthController extends Controller
             return back()->withErrors($validator)->withInput();
         }
 
-        $user = User::create([
+        User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
 
-        return redirect('/login')->with('success', '✅ Registrasi berhasil! Sekarang login dengan email Anda!');
+        return redirect('/login')->with('success', '✅ Registrasi berhasil! Silakan login.');
     }
 
     public function showLogin()
@@ -54,18 +56,20 @@ class AuthController extends Controller
         $credentials = $request->only('email', 'password');
 
         if (!$token = auth('api')->attempt($credentials)) {
-            return back()->with('error', '❌ Email atau password salah! Coba lagi!')->withInput($request->only('email'));
+            return back()->with('error', '❌ Email atau password salah!')->withInput($request->only('email'));
         }
 
         $cookie = cookie('jwt_token', $token, 60);
 
         return redirect('/dashboard')
             ->withCookie($cookie)
-            ->with('success', '🎉 Login Berhasil! (Menggunakan JWT)');
+            ->with('success', '🎉 Login Berhasil!');
     }
 
     public function logout(Request $request)
     {
+        Auth::logout();
+
         try {
             auth('api')->logout();
         } catch (\Exception $e) {
@@ -73,8 +77,8 @@ class AuthController extends Controller
 
         $cookie = Cookie::forget('jwt_token');
 
-        return redirect('/')
+        return redirect('/login')
             ->withCookie($cookie)
-            ->with('success', '👋 Berhasil logout! Terima kasih sudah menggunakan bankRut!');
+            ->with('success', '👋 Berhasil logout! Sampai jumpa!');
     }
 }

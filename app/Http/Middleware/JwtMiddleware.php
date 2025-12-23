@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Tymon\JWTAuth\Facades\JWTAuth;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class JwtMiddleware
@@ -20,9 +21,12 @@ class JwtMiddleware
         try {
             JWTAuth::setToken($token);
 
-            if (!JWTAuth::authenticate()) {
+            if (!$user = JWTAuth::authenticate()) {
                 return redirect('/login')->with('error', 'User tidak ditemukan.');
             }
+
+            Auth::login($user); 
+
         } catch (\Exception $e) {
             return redirect('/login')->with('error', 'Sesi login telah berakhir.');
         }
