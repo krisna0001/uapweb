@@ -4,17 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>📊 Dashboard bankRut - KELOLA HUTANG</title>
-    <script src="https:
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gradient-to-br from-gray-950 via-indigo-950 to-gray-950 text-gray-300 font-sans">
     <header class="bg-gray-900 shadow-lg shadow-indigo-500/10 sticky top-0 z-50 bg-opacity-95 border-b-2 border-indigo-500">
         <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
             <a href="/" class="text-2xl font-black text-indigo-400 hover:text-indigo-300 transition">bankRut 🏦</a>
             <div class="flex gap-4 items-center">
-                <span class="text-indigo-300 font-bold border border-indigo-500/30 px-3 py-1 rounded-full bg-indigo-900/20">
-                    👤 {{ auth()->user()?->name ?? 'GUEST' }}
-                </span>
-                
+              <span class="text-indigo-300 font-bold border border-indigo-500/30 px-3 py-1 rounded-full bg-indigo-900/20">
+                     👤 {{ Auth::user()?->name ?? 'Loading...' }}
+                     </span>
+
                 <form method="POST" action="/logout" class="inline">
                     @csrf
                     <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 font-bold text-sm shadow-md hover:shadow-red-500/20 transition">
